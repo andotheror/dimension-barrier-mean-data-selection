@@ -1,0 +1,348 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{url}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\diag}{\operatorname{diag}}
+
+\begin{document}
+\runningauthor{}
+
+\twocolumn[
+\aistatstitle{Supplement to ``The Dimension Barrier in Mean Data Selection''}
+
+\aistatsauthor{Pahan Dewasurendra}
+
+\aistatsaddress{Johns Hopkins University}
+]
+
+\appendix
+
+\section{The Atomic Pair Theorem}\label{app:pair}
+
+We give a standalone proof that permits zero masses and repeated support
+points.
+
+\begin{theorem}\label{thm:atomic}
+Let $p\in\R^m_+$ satisfy $\sum_i p_i=1$, and let $x_1,\ldots,x_m$ lie in a
+real Hilbert space. If $\sum_i p_i x_i=0$, then some $i,j$ satisfy
+\[
+ \left\|\frac{x_i+x_j}{2}\right\|^2
+ \leq
+ \max\left\{\frac13,\frac{m-2}{2(m-1)}\right\}
+ \sum_i p_i\|x_i\|^2.
+\]
+The constant is sharp when at most $m$ positive masses are allowed.
+\end{theorem}
+
+\paragraph{Proof.}
+Remove zero masses. The claimed constant is nondecreasing in support size,
+so we may assume all masses are positive. Scale the second moment to one.
+
+If $p_j\geq1/4$, assign probability $(4p_j-1)/3$ to $(j,j)$ and probability
+$4p_i/3$ to $(i,j)$ for each $i\ne j$. These probabilities sum to one.
+Direct expansion gives
+\begin{align*}
+ 3\E\left\|\frac{x_I+x_J}{2}\right\|^2
+ &=(4p_j-1)\|x_j\|^2
+   +\sum_{i\ne j}p_i\|x_i+x_j\|^2\\
+ &=\sum_i p_i\|x_i\|^2=1.
+\end{align*}
+The second line uses $\sum_{i\ne j}p_i x_i=-p_jx_j$.
+
+Suppose every $p_i<1/4$, which forces $m\geq5$. Put
+\begin{align*}
+ S&=\sum_i\frac{p_i}{1-4p_i},
+ &C&=\frac{S+1}{3S+1},\\
+ a_i&=\frac{Cp_i}{(1+S)(1-4p_i)}.
+\end{align*}
+The identity
+\[
+ \sum_i\frac{p_i^2}{1-4p_i}=\frac{S-1}{4}
+\]
+implies
+\[
+ \sum_i a_i=\frac{CS}{1+S},
+ \qquad
+ \sum_i p_i a_i=\frac{C(S-1)}{4(1+S)}.
+\]
+For $i<j$, let $w_{ij}=4(p_i a_j+p_j a_i)$. Then
+\[
+ \sum_{i<j}w_{ij}
+ =4\left(\sum_i a_i-\sum_i p_i a_i\right)=1.
+\]
+
+Let $G_{ij}=\langle x_i,x_j\rangle$. If
+$q=(e_i+e_j)/2$ with probability $w_{ij}$ and $Q=\E[qq^\top]$, then
+$Q_{ij}=p_i a_j+a_i p_j$ for $i\ne j$. On the diagonal,
+\begin{align*}
+ Q_{ii}
+ &=p_i\sum_{j\ne i}a_j+a_i\sum_{j\ne i}p_j\\
+ &=Cp_i+2p_i a_i.
+\end{align*}
+The last identity follows from
+$a_i(1-4p_i)=p_i(C-\sum_j a_j)$. Therefore
+\[
+ Q=C\diag(p)+pa^\top+ap^\top.
+\]
+Since $Gp=0$,
+\[
+ \E\left\|\frac{x_I+x_J}{2}\right\|^2
+ =\operatorname{tr}(GQ)
+ =C\sum_i p_i\|x_i\|^2=C.
+\]
+Convexity of $u/(1-4u)$ gives
+\[
+ S\geq m\frac{1/m}{1-4/m}=\frac{m}{m-4}.
+\]
+Because $(S+1)/(3S+1)$ decreases in $S$, this implies
+$C\leq(m-2)/(2(m-1))$. At least one pair is no worse than its expected
+cost.
+
+For sharpness, the two-point distribution with masses $3/4$ and $1/4$ gives
+$1/3$. A uniform regular $(m-1)$-simplex gives
+$(m-2)/(2(m-1))$. Taking the larger proves the result. \hfill$\square$
+
+\section{Reduction and Selection Lifting}\label{app:lifting}
+
+Let a finite dataset have centered points $u_i$ spanning an $r$-dimensional
+space. The linear program
+\begin{align*}
+ \min_{p\geq0}\quad&\sum_i p_i\|u_i\|^2\\
+ \text{subject to}\quad&\sum_i p_i=1,
+ \qquad \sum_i p_i u_i=0
+\end{align*}
+has a feasible uniform point and a basic optimum with at most $r+1$ positive
+coordinates. Its objective is no larger than the empirical variance. This
+proves the variance-minimizing reduction in the main paper.
+
+For completeness, suppose a centered unit-variance distribution has fixed
+points $x_1,\ldots,x_r$ with
+$\|r^{-1}\sum_{i=1}^r x_i\|^2\leq A_r$. Let
+$Y_{r+1},\ldots,Y_n$ be independent draws from the distribution. Then
+\begin{align*}
+ \E\left\|\sum_{i=1}^r x_i+\sum_{i=r+1}^nY_i\right\|^2
+ &=\left\|\sum_{i=1}^r x_i\right\|^2
+   +\sum_{i=r+1}^n\E\|Y_i\|^2\\
+ &\leq r^2A_r+n-r.
+\end{align*}
+Every cross term has expectation zero. A deterministic realization attains
+at most this expectation. Dividing by $n^2$ proves the lifting lemma.
+
+Applying Theorem~\ref{thm:atomic} with support size at most $d+1$ gives
+\[
+ F(d,n)-1\leq\frac{n-2+4C_{d+1}}{n^2}.
+\]
+If $d\leq3$, then $C_{d+1}=1/3$. If $d\geq4$, then
+$C_{d+1}=(d-1)/(2d)$. This yields both branches in the main paper.
+
+\section{The Deformed-Simplex Formula}\label{app:envelope}
+
+Let $L=m-1$. Unit regular-simplex vectors satisfy
+\[
+ \langle v_i,v_j\rangle=
+ \begin{cases}1,&i=j,\\-1/(L-1),&i\ne j.\end{cases}
+\]
+For integer light counts $c_i$ with total $r$,
+\begin{align}\label{eq:simplex-count}
+ \left\|\sum_i c_i v_i\right\|^2
+ &=\sum_i c_i^2-\frac1{L-1}\sum_{i\ne j}c_ic_j\\
+ &=\frac{L\sum_i c_i^2-r^2}{L-1}.
+\end{align}
+Convexity of the square shows that $\sum_i c_i^2$ is minimized when the
+counts differ by at most one. Write $r=bL+s$, where $0\leq s<L$. Since a
+full round of vertices sums to zero, the minimizing vector is a sum of $s$
+distinct vertices. Equation~\eqref{eq:simplex-count} then equals
+$s(L-s)/(L-1)$.
+
+For the points and masses in the main paper,
+\begin{align*}
+ &a x_0+\frac{1-a}{L}\sum_{i=1}^Lx_i=0,\\
+ &a\|x_0\|^2+\frac{1-a}{L}\sum_{i=1}^L\|x_i\|^2=t+(1-t)=1.
+\end{align*}
+If a selection uses $k$ heavy copies, its radial component is
+\[
+ \sqrt{\frac{t}{a(1-a)}}\left(\frac kn-a\right)e_0.
+\]
+The tangential component is
+\[
+ \frac1n\sqrt{\frac{1-t}{1-a}}\sum_i c_i v_i.
+\]
+The components are orthogonal. Minimizing the latter over the light counts
+and then minimizing over $k$ proves the exact envelope.
+
+If $a$ is rational, the weighted distribution is a finite uniform multiset.
+For arbitrary $a$, choose rational $a_r\to a$. Construct the corresponding
+centered, unit-variance points at each $a_r$. The minimum is over only $n+1$
+closed-form costs, so it converges to the displayed envelope. Since $F$ is a
+supremum over finite multisets, the limiting value remains a valid lower
+bound.
+
+\section{Expanded Finite-Rate Proof}\label{app:finite}
+
+Let $M=\min\{d,n\}\geq64$ and $q=\lfloor M^{2/3}\rfloor$. Then
+$16\leq q\leq M/2$ and $q^{3/2}\leq M$. In the construction with
+\[
+ a=1-\frac qn,
+ \qquad t=\frac1{\sqrt q},
+\]
+let $j$ be the number of light selections and $r=j\bmod d$. The exact
+normalized coefficient is
+\begin{equation}\label{eq:coefficient}
+ nE_j=
+ \frac{n(j-q)^2}{q^{3/2}(n-q)}+
+ \frac{(1-q^{-1/2})r(d-r)}{(d-1)q}.
+\end{equation}
+
+If $j\geq d$, then $j-q\geq d-q$ and
+\[
+ nE_j\geq\frac{(d-q)^2}{q^{3/2}}
+ \geq\frac{M^2/4}{M}=\frac M4.
+\]
+This is larger than the desired lower coefficient, which is at most one.
+
+Suppose $j<d$ and put $x=j/q$. Define
+\[
+ A=\frac{n\sqrt q}{n-q},
+ \qquad D=\frac{(1-q^{-1/2})d}{d-1},
+ \qquad \epsilon=\frac qd.
+\]
+Equation~\eqref{eq:coefficient} becomes
+\begin{align*}
+ nE_j
+ &=A(x-1)^2+Dx(1-\epsilon x)\\
+ &=D(1-\epsilon)+(A-D\epsilon)(x-1)^2\\
+ &\quad+D(1-2\epsilon)(x-1).
+\end{align*}
+Since $A-D\epsilon>0$, minimization over all real $x$ gives
+\begin{equation}\label{eq:continuous-minimum}
+ nE_j\geq D(1-\epsilon)
+ -\frac{D^2(1-2\epsilon)^2}{4(A-D\epsilon)}.
+\end{equation}
+
+The first term obeys
+\[
+ D(1-\epsilon)
+ =\frac{(1-q^{-1/2})(d-q)}{d-1}
+ \geq1-q^{-1/2}-q/M.
+\]
+Also $A\geq\sqrt q$, $D\leq2$, $D\epsilon\leq1$, and
+$|1-2\epsilon|\leq1$. Therefore the fraction in
+\eqref{eq:continuous-minimum} is at most
+\[
+ \frac{4}{4(\sqrt q-1)}=\frac1{\sqrt q-1}.
+\]
+This proves the finite-rate theorem for every integer selection vector.
+
+The upper coefficient is at most one by independent sampling. Since
+$q\sim M^{2/3}$, all three error terms in the finite lower coefficient vanish
+as $M\to\infty$. This proves the joint limit.
+
+\section{Exact Budget-Three Calculations}\label{app:three}
+
+When $n=3$ and $L=m-1\geq4$, the four envelope costs are
+\begin{align*}
+ E_0&=\frac{ta}{1-a}
+ +\frac{(1-t)3(L-3)}{9(L-1)(1-a)},\\
+ E_1&=\frac{t(1/3-a)^2}{a(1-a)}
+ +\frac{(1-t)2(L-2)}{9(L-1)(1-a)},\\
+ E_2&=\frac{t(2/3-a)^2}{a(1-a)}
+ +\frac{1-t}{9(1-a)},\\
+ E_3&=\frac{t(1-a)}a.
+\end{align*}
+
+For $L=4$, substituting
+\[
+ a=\frac{35-2\sqrt{13}}{69},
+ \qquad t=-\frac18+\frac{9\sqrt{13}}{104}
+\]
+gives
+\[
+ E_1=E_2=\frac{11-\sqrt{13}}{36},
+ \qquad E_0=E_3=\frac1{\sqrt{13}}.
+\]
+For $L=5$, substituting
+\[
+ a=\frac{56-5\sqrt{10}}{111},
+ \qquad t=-\frac15+\frac{3\sqrt{10}}{25}
+\]
+gives
+\[
+ E_1=E_2=\frac{16-2\sqrt{10}}{45},
+ \qquad E_0=E_3=\frac1{\sqrt{10}}.
+\]
+The second quantity is larger in each display, proving the claims.
+
+\section{A Fixed-Mass Semidefinite Game}\label{app:sdp}
+
+The lower envelope was discovered from an exact finite minimax formulation.
+It also provides an independent characterization of the problem at any
+budget.
+
+Fix a positive mass vector $p\in\R^m$ and let
+\[
+ \mathcal Q_{m,n}=\{q\in\R^m_+:\boldsymbol1^\top q=1,\ nq\in\mathbb Z^m\}
+\]
+be the frequency grid. Put $D_p=\diag(p)$, $s=\sqrt p$, and
+$u_q=D_p^{-1/2}(q-p)$. A centered unit-variance geometry has Gram matrix
+$G\succeq0$ with $Gp=0$ and $\operatorname{tr}(D_pG)=1$. Equivalently,
+$B=D_p^{1/2}GD_p^{1/2}$ is positive semidefinite, satisfies $Bs=0$, and has
+trace one.
+
+\begin{proposition}\label{prop:minimax}
+The worst normalized $n$-selection error over all Hilbert-space geometries
+with mass vector $p$ is
+\begin{align}
+ R_n(p)
+ &=\max_{\substack{B\succeq0,\ Bs=0\\\operatorname{tr}B=1}}
+   \min_{q\in\mathcal Q_{m,n}}u_q^\top Bu_q\label{eq:primal}\\
+ &=\min_{\lambda\in\Delta(\mathcal Q_{m,n})}
+ \lambda_{\max}\left(
+ \left.\E_{q\sim\lambda}[u_qu_q^\top]\right|_{s^\perp}
+ \right).\label{eq:dual}
+\end{align}
+Every feasible $B$ is realized by a Gram geometry of rank at most $m-1$.
+\end{proposition}
+
+\paragraph{Proof.}
+For any geometry, the selected squared error at frequency $q$ is
+$(q-p)^\top G(q-p)=u_q^\top Bu_q$. Conversely, a feasible $B$ defines
+$G=D_p^{-1/2}BD_p^{-1/2}$. It is positive semidefinite, centered under $p$,
+and has unit weighted trace, so it is a valid Gram matrix.
+
+Replace the finite minimum in \eqref{eq:primal} by a minimum over
+distributions $\lambda$ on the grid. The objective is bilinear on compact
+convex sets, so minimax duality exchanges maximum and minimum. For fixed
+$\lambda$, maximizing $\operatorname{tr}(B\E[u_qu_q^\top])$ over
+trace-one positive semidefinite matrices on $s^\perp$ returns the largest
+eigenvalue on that subspace. This proves \eqref{eq:dual}. \hfill$\square$
+
+Independent sampling from $p$ gives value $1/n$ in the dual and recovers the
+classical upper bound. The pair certificate lowers its spectral second
+moment for every finite support. The deformed-simplex construction instead
+chooses a primal geometry whose frequency grid has no point below the stated
+envelope.
+
+\section{Verification Notes}\label{app:verification}
+
+The displayed identities admit short independent checks. We constructed the
+regular simplex as the centered rows of the identity matrix, formed the
+points in the main paper, and enumerated every weak composition of $n$ into
+$m$ counts. Across 500 seeded random choices with $3\leq m\leq8$ and
+$2\leq n\leq7$, the direct minimum agreed with the envelope to less than
+$3\cdot10^{-12}$. A separate 500 random centered-geometry checks verified
+the all-budget upper bound by exhaustive count enumeration. Symbolic
+arithmetic verified both radical budget-three examples. These checks are not
+used in any proof.
+
+\end{document}

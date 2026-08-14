@@ -1,0 +1,616 @@
+\documentclass[twoside]{article}
+
+\usepackage[preprint]{aistats2027}
+\usepackage[round,authoryear]{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{balance}
+\usepackage{url}
+
+\renewcommand{\bibname}{References}
+\renewcommand{\bibsection}{\subsubsection*{\bibname}}
+\bibliographystyle{apalike}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{remark}[theorem]{Remark}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\supp}{\operatorname{supp}}
+\newcommand{\diag}{\operatorname{diag}}
+
+\begin{document}
+\runningauthor{}
+
+\twocolumn[
+\aistatstitle{The Dimension Barrier in Mean Data Selection}
+
+\aistatsauthor{Pahan Dewasurendra}
+
+\aistatsaddress{Johns Hopkins University}
+]
+
+\begin{abstract}
+An informed teacher selects $n$ examples from a finite dataset in $\R^d$,
+with repetition, and a fixed learner returns their mean. Under squared loss,
+let $F(d,n)$ be the worst ratio between the selected-mean risk and the
+full-mean risk. Prior work proved
+$1+1/(2n-1)\leq F(d,n)\leq1+1/n$, with upper-bound tightness only after
+taking dimension to infinity at each fixed $n$.
+
+We establish a dimension barrier that holds uniformly over the budget. For
+every joint sequence $d,n\to\infty$,
+\[
+ n\bigl(F(d,n)-1\bigr)\longrightarrow1.
+\]
+Thus even arbitrarily slow dimension growth destroys every constant-factor
+improvement over independent sampling. The lower bound uses a new
+variance-normalized construction with one heavy atom and a flattened regular
+simplex of light atoms. We derive its exact error for every $d,n$ and prove
+the explicit finite bound
+\[
+ n(F(d,n)-1)\geq
+ 1-q^{-1/2}-q/M-(\sqrt q-1)^{-1},
+\]
+where $M=\min\{d,n\}\geq64$ and $q=\lfloor M^{2/3}\rfloor$.
+
+In the other direction, an antithetic-pair certificate followed by
+derandomized completion strictly improves the universal $1/n$ upper
+coefficient at every finite dimension. The excess is at most
+$1/n-2/(3n^2)$ for $d\leq3$ and
+$1/n-2/(dn^2)$ for $d\geq4$. At $n=2$ this is exact. Finally, explicit
+three-selection examples in dimensions four and five exceed both previously
+known lower-bound mechanisms. The results give an all-budget theory and show
+why radius-normalized approximate Carath\'eodory bounds do not determine
+variance-normalized data selection.
+\end{abstract}
+
+\section{Introduction}
+
+Data selection reverses the usual learning-design question. The learning
+rule is fixed, while an informed teacher chooses a small training set from a
+larger population. This perspective connects machine teaching, sample
+compression, data pruning, and coreset construction
+\citep{dasgupta2019teaching,feldman2020coresets,hanneke2025selection}.
+For the empirical mean, it produces a basic geometric problem whose sharp
+dependence on dimension and selection budget is largely unknown.
+
+Let $D=\{z_1,\ldots,z_N\}$ be a finite multiset in $\R^d$. Define
+\[
+ L_D(h)=\frac1N\sum_{i=1}^N\|h-z_i\|^2,
+ \qquad L_D^*=\min_h L_D(h),
+\]
+and let
+\begin{align}
+ L_D^*(n)&=\min_{x_1,\ldots,x_n\in D}
+ L_D\left(\frac1n\sum_{j=1}^n x_j\right),\label{eq:selected-risk}\\
+ F(d,n)&=\sup_{D\subset\R^d}\frac{L_D^*(n)}{L_D^*}.
+ \label{eq:Fdef}
+\end{align}
+Selection is with repetition, as in the original formulation. The ratio is
+one for a constant dataset.
+
+The squared-loss identity
+\begin{equation}\label{eq:biasvariance}
+ L_D(h)=L_D^*+\|h-\mu_D\|^2
+\end{equation}
+turns $F(d,n)-1$ into a variance-normalized mean-approximation error.
+\citet{hanneke2025selection} proved
+\begin{equation}\label{eq:prior}
+ 1+\frac1{2n-1}\leq F(d,n)\leq1+\frac1n.
+\end{equation}
+The lower bound is exact in one dimension. They also proved
+$F(d,n)\to1+1/n$ as $d\to\infty$ for each fixed $n$, using a regular
+simplex with many more vertices than selected points. Their open problem asks
+for the missing dimension-budget table
+\citep{hanneke2025open}.
+
+The order of limits conceals the main phenomenon. A regular simplex becomes
+easy when $d$ and $n$ are comparable. For example, when $d=n$, averaging all
+but one of its $d+1$ vertices has squared error only $1/n^2$. The rare-point
+construction in \eqref{eq:prior} has asymptotic excess $1/(2n)$. Neither
+approaches the upper bound along the diagonal.
+
+We show that the upper bound is nevertheless jointly sharp.
+
+\begin{theorem}[Uniform dimension barrier]\label{thm:joint}
+For every sequence of positive integers $(d_\ell,n_\ell)$ such that
+$\min\{d_\ell,n_\ell\}\to\infty$,
+\begin{equation}\label{eq:joint}
+ n_\ell\bigl(F(d_\ell,n_\ell)-1\bigr)\longrightarrow1.
+\end{equation}
+\end{theorem}
+
+This includes $d=n$, $d=\lceil\log\log n\rceil$, and every intermediate
+growth regime. The construction concentrates almost all mass on one atom,
+but places the remaining mass on a regular simplex whose radial and tangential
+variances are deliberately unbalanced. The teacher must simultaneously round
+the heavy count and cancel a simplex remainder. Tuning these two obstructions
+forces the independent-sampling constant.
+
+Our results have four parts.
+
+\paragraph{An exact lower envelope.}
+For one heavy atom and $d$ symmetric light atoms, Theorem~\ref{thm:envelope}
+computes the best selected mean over all count vectors. The formula holds for
+every dimension, budget, heavy mass, and radial variance. It is a reusable
+two-parameter lower-bound family rather than a single asymptotic example.
+
+\paragraph{A finite-rate barrier.}
+Theorem~\ref{thm:finite} gives an explicit lower bound within
+$O(\min\{d,n\}^{-1/3})$ of the universal upper coefficient. It proves
+Theorem~\ref{thm:joint} without exchanging limits.
+
+\paragraph{A strict all-budget upper bound.}
+The sharp pair-selection theorem supplies a deterministic seed. Completing
+that pair with draws from a variance-minimizing atomic representation and
+derandomizing yields, for every $n\geq2$,
+\begin{equation}\label{eq:upper-preview}
+ F(d,n)\leq
+ \begin{cases}
+ 1+\dfrac1n-\dfrac{2}{3n^2},&d\leq3,\\[4pt]
+ 1+\dfrac1n-\dfrac{2}{dn^2},&d\geq4.
+ \end{cases}
+\end{equation}
+This strictly improves the right side of \eqref{eq:prior} at every finite
+dimension and budget. In dimension one, the stronger exact formula on the
+left side of \eqref{eq:prior} is already known. At $n=2$, our bound gives
+the exact value of $F(d,2)$ in every dimension.
+
+\paragraph{New finite obstructions.}
+At budget three, deformed simplices give
+\begin{align*}
+ F(4,3)&\geq1+\frac{11-\sqrt{13}}{36}=1.205401\ldots,\\
+ F(5,3)&\geq1+\frac{16-2\sqrt{10}}{45}=1.215010\ldots.
+\end{align*}
+Both exceed the rare-point and regular-simplex bounds. Thus the two
+extremizers that completely solve budget two already fail at budget three.
+
+\section{Reduction and Upper Bounds}\label{sec:upper}
+
+We first reduce dataset size to intrinsic dimension. The reduction also
+preserves the direction needed by a multiplicative guarantee.
+
+\begin{lemma}[Variance-minimizing reduction]\label{lem:reduction}
+Let $D\subset\R^d$ have mean $\mu$, variance $V$, and affine dimension $r$.
+There is a probability distribution $P$ supported on at most $r+1$ points of
+$D$ such that
+\[
+ \E_P X=\mu,
+ \qquad \E_P\|X-\mu\|^2\leq V.
+\]
+\end{lemma}
+
+\paragraph{Proof.}
+Minimize $\sum_i p_i\|z_i-\mu\|^2$ over nonnegative weights satisfying
+$\sum_i p_i=1$ and $\sum_i p_i z_i=\mu$. Uniform weights are feasible. An
+extreme optimum has at most $r+1$ positive coordinates because there are
+$r+1$ independent affine constraints. \hfill$\square$
+
+The reduced problem has an exact finite minimax form at every budget. Fix a
+positive mass vector $p\in\R^m$ and let
+\[
+ \mathcal Q_{m,n}=\{q\in\R^m_+:\boldsymbol1^\top q=1,\ nq\in\mathbb Z^m\}
+\]
+be the equal-weight frequency grid. Put $D_p=\diag(p)$, $s=\sqrt p$, and
+$u_q=D_p^{-1/2}(q-p)$. Let $R_n(p)$ denote the worst normalized selection
+error over all centered Hilbert-space geometries with masses $p$.
+
+\begin{proposition}[Frequency-grid minimax]\label{prop:minimax}
+For every positive $p$,
+\begin{align}
+ R_n(p)
+ &=\max_{\substack{B\succeq0,\ Bs=0\\\operatorname{tr}B=1}}
+   \min_{q\in\mathcal Q_{m,n}}u_q^\top Bu_q\label{eq:minimax-primal}\\
+ &=\min_{\lambda\in\Delta(\mathcal Q_{m,n})}
+ \lambda_{\max}\left(
+ \left.\E_{q\sim\lambda}[u_qu_q^\top]\right|_{s^\perp}
+ \right).\label{eq:minimax-dual}
+\end{align}
+Every primal matrix is realized by a geometry of rank at most $m-1$.
+\end{proposition}
+
+\paragraph{Proof.}
+A centered unit-variance geometry has Gram matrix $G\succeq0$ with $Gp=0$
+and $\operatorname{tr}(D_pG)=1$. The change of variables
+$B=D_p^{1/2}GD_p^{1/2}$ gives the feasible set in
+\eqref{eq:minimax-primal}, while its cost at $q$ is $u_q^\top Bu_q$.
+Conversely, $G=D_p^{-1/2}BD_p^{-1/2}$ realizes every feasible $B$.
+Replacing the finite minimum by a distribution $\lambda$ and applying
+minimax duality gives \eqref{eq:minimax-dual}. The maximum of
+$\operatorname{tr}(BM)$ over trace-one positive semidefinite matrices on
+$s^\perp$ is the largest eigenvalue of $M$ on that subspace.
+\hfill$\square$
+
+Independent sampling from $p$ is a feasible dual strategy with spectral
+second moment $I/n$ on $s^\perp$. This is the usual $1/n$ upper bound. Our
+upper theorem constructs a better dual seed at budget two. The lower theorem
+constructs a primal geometry whose entire frequency grid stays far from the
+target.
+
+The sharp atomic result for two selections is as follows. A proof is included
+because its constant powers the general-budget upper bound.
+
+\begin{theorem}[Sharp atomic pair bound]\label{thm:pair}
+Let $X$ be a centered random vector in a real Hilbert space, supported on at
+most $m$ atoms, with $0<\E\|X\|^2<\infty$. Some two support points, possibly
+equal, have midpoint $M$ satisfying
+\begin{equation}\label{eq:pair}
+ \|M\|^2\leq C_m\E\|X\|^2,
+ \qquad
+ C_m=\max\left\{\frac13,\frac{m-2}{2(m-1)}\right\}.
+\end{equation}
+The constant is optimal.
+\end{theorem}
+
+\paragraph{Proof.}
+Normalize the variance to one and write the masses as $p_i$. If some
+$p_j\geq1/4$, put probability $(4p_j-1)/3$ on pair $(j,j)$ and probability
+$4p_i/3$ on $(i,j)$ for $i\ne j$. Centering gives
+$\E\|M\|^2=1/3$.
+
+Otherwise all $p_i<1/4$, which forces $m\geq5$. Set
+\begin{align*}
+ S&=\sum_i\frac{p_i}{1-4p_i},
+ &C&=\frac{S+1}{3S+1},\\
+ a_i&=\frac{Cp_i}{(1+S)(1-4p_i)}.
+\end{align*}
+Assign pair $(i,j)$, for $i<j$, probability
+$w_{ij}=4(p_i a_j+p_j a_i)$. These probabilities sum to one. If
+$G_{ij}=\langle x_i,x_j\rangle$, direct expansion gives
+\[
+ \E[qq^\top]=C\diag(p)+pa^\top+ap^\top,
+\]
+where $q=(e_i+e_j)/2$. Since $Gp=0$, this identity yields
+$\E\|M\|^2=C$. Convexity of $u/(1-4u)$ gives
+$S\geq m/(m-4)$ and hence $C\leq(m-2)/(2(m-1))$.
+The distribution with masses $3/4,1/4$ proves sharpness of the first branch.
+A uniform regular $(m-1)$-simplex proves sharpness of the second. Full
+algebra and equality cases are in the supplement. \hfill$\square$
+
+The diffuse part solves more than the worst mass vector. It gives an exact
+continuum of fixed-profile games.
+
+\begin{proposition}[Exact diffuse profiles]\label{prop:profile}
+If every $p_i<1/4$, then
+\begin{equation}\label{eq:profile}
+ R_2(p)=\frac{1+\sum_i p_i/(1-4p_i)}
+ {1+3\sum_i p_i/(1-4p_i)}.
+\end{equation}
+The supremum in the primal game is attained in dimension $m-1$.
+\end{proposition}
+
+\paragraph{Proof.}
+The pair distribution in Theorem~\ref{thm:pair} proves the upper bound. Let
+$C$ denote the right side of \eqref{eq:profile} and define
+\[
+ b_i=C+\frac{3C-1}{1-4p_i}.
+\]
+Let $G_{ii}=b_i$ and
+$G_{ij}=2C-(b_i+b_j)/2$ for $i\ne j$. The identities defining $C$ give
+$Gp=0$ and $\sum_i p_i b_i=1$. If $y$ satisfies $\sum_i y_i=0$, then
+\[
+ y^\top Gy=2\sum_i(b_i-C)y_i^2>0.
+\]
+For arbitrary $z$, replace it by $y=z-(\sum_i z_i)p$ and use $Gp=0$.
+Thus $G\succeq0$ with rank $m-1$. Every distinct midpoint has squared norm
+$C$, while every repeated-point cost $b_i$ is at least $C$. Hence the best
+pair has cost exactly $C$. \hfill$\square$
+
+Strict convexity in the proof of Theorem~\ref{thm:pair} shows that the
+uniform mass vector uniquely maximizes \eqref{eq:profile}. The corresponding
+Gram matrix is a regular simplex. At the boundary $p_i\uparrow1/4$, the
+profile tends to the rare-point value $1/3$. The pair column is therefore
+governed by a complete mass-profile interpolation, not only two isolated
+examples.
+
+The following elementary completion principle converts any initial
+selection theorem into a theorem at every larger budget.
+
+\begin{lemma}[Selection lifting]\label{lem:lifting}
+Suppose a centered unit-variance distribution has an $r$-selection whose
+mean has squared norm at most $A_r$. For every $n\geq r$, it has an
+$n$-selection whose squared mean is at most
+\begin{equation}\label{eq:lifting}
+ A_n=\frac{r^2A_r+n-r}{n^2}.
+\end{equation}
+\end{lemma}
+
+\paragraph{Proof.}
+Fix the initial $r$ points and append $n-r$ independent draws $Y_i$. The
+expected squared norm of the full sum is
+$r^2A_r+\sum_i\E\|Y_i\|^2=r^2A_r+n-r$. Cross terms vanish by centering.
+Some realization is no worse than its expectation. \hfill$\square$
+
+Combining Lemmas~\ref{lem:reduction} and \ref{lem:lifting} with
+Theorem~\ref{thm:pair} proves the promised upper bound.
+
+\begin{theorem}[Finite-dimensional upper bound]\label{thm:upper}
+For every $d\geq1$ and $n\geq2$, Equation~\eqref{eq:upper-preview} holds.
+At $n=2$ it is exact, so
+\[
+ F(d,2)=1+\max\left\{\frac13,\frac{d-1}{2d}\right\}.
+\]
+\end{theorem}
+
+\section{A Deformed-Simplex Envelope}\label{sec:envelope}
+
+We now construct the lower bounds. Fix $m\geq3$ and put $L=m-1$. Let
+$v_1,\ldots,v_L$ be a unit regular simplex in $\R^{L-1}$, so
+\begin{equation}\label{eq:simplex}
+ \sum_i v_i=0,
+ \qquad \langle v_i,v_j\rangle=-\frac1{L-1}\quad(i\ne j).
+\end{equation}
+Let $e_0$ be orthogonal to its span. For $a\in(0,1)$ and $t\in[0,1]$, give
+one heavy atom mass $a$ and each of $L$ light atoms mass $(1-a)/L$. Define
+\begin{align}
+ x_0&=\sqrt{\frac{t(1-a)}a}\,e_0,\label{eq:heavy}\\
+ x_i&=-\sqrt{\frac{ta}{1-a}}\,e_0
+ +\sqrt{\frac{1-t}{1-a}}\,v_i,\qquad 1\leq i\leq L.
+ \label{eq:light}
+\end{align}
+The distribution is centered and has variance one. The parameter $t$ is the
+radial share of the variance. Small $t$ flattens the simplex in the heavy
+direction without weakening its tangential rounding obstruction.
+
+\begin{theorem}[Exact deformed-simplex envelope]\label{thm:envelope}
+For the distribution in \eqref{eq:heavy}--\eqref{eq:light}, the best squared
+mean of an $n$-selection equals
+\begin{equation}\label{eq:envelope}
+ \begin{split}
+ H_{m,n}(a,t)=\min_{0\leq k\leq n}\biggl\{
+ &\frac{t(k/n-a)^2}{a(1-a)}\\
+ &+\frac{(1-t)s_k(L-s_k)}{(L-1)n^2(1-a)}
+ \biggr\}.
+ \end{split}
+\end{equation}
+where $s_k=(n-k)\bmod L$. Consequently,
+\begin{equation}\label{eq:F-envelope}
+ F(m-1,n)\geq1+\sup_{0<a<1,\ 0\leq t\leq1}H_{m,n}(a,t).
+\end{equation}
+\end{theorem}
+
+\paragraph{Proof.}
+Suppose a selection contains $k$ heavy copies and light counts
+$c_1,\ldots,c_L$ with sum $n-k$. Its radial squared mean is the first term
+in \eqref{eq:envelope}. The simplex identity
+\begin{equation}\label{eq:count-norm}
+ \left\|\sum_i c_i v_i\right\|^2
+ =\frac{L\sum_i c_i^2-(\sum_i c_i)^2}{L-1}
+\end{equation}
+shows that balanced light counts are optimal. Complete rounds of all $L$
+vertices cancel. If the remainder is $s_k$, the minimum in
+\eqref{eq:count-norm} is $s_k(L-s_k)/(L-1)$, proving
+\eqref{eq:envelope}. Rational masses correspond exactly to finite
+multisets. General $a$ follows by rational approximation and continuity.
+\hfill$\square$
+
+Two features distinguish this construction from the standard lower bounds.
+The rare-point example has no tangential obstruction. A uniform regular
+simplex ties radial and tangential variance to one geometry. Here $a$ and
+$t$ tune mass rounding and simplex cancellation separately.
+
+For comparison, both classical mechanisms have exact errors. The rare-point
+multiset with masses $1-1/(2n)$ and $1/(2n)$ gives excess $1/(2n-1)$. For a
+uniform unit regular $d$-simplex, write $r=n\bmod(d+1)$. Balanced vertex
+counts are optimal by \eqref{eq:count-norm}, giving excess
+\begin{equation}\label{eq:regular-error}
+ \frac{r(d+1-r)}{dn^2}.
+\end{equation}
+Full rounds cancel exactly. This arithmetic dependence is why the regular
+simplex cannot prove a uniform joint limit.
+
+\section{The Uniform Barrier}\label{sec:barrier}
+
+The envelope gives a finite theorem. Its constants are kept explicit to
+make the uniformity in $d$ and $n$ verifiable.
+
+\begin{theorem}[Finite-rate lower bound]\label{thm:finite}
+Let $M=\min\{d,n\}\geq64$ and $q=\lfloor M^{2/3}\rfloor$. Define
+\begin{align*}
+ A&=\frac{n\sqrt q}{n-q},
+ &\epsilon&=\frac qd,\\
+ D&=\frac{(1-q^{-1/2})d}{d-1},
+ &\Gamma_{d,n}&=D(1-\epsilon)\\
+ &&&\quad-\frac{D^2(1-2\epsilon)^2}{4(A-D\epsilon)}.
+\end{align*}
+Then
+\begin{align}\label{eq:finite}
+ F(d,n)\geq1+\frac{\Gamma_{d,n}}n
+ &\geq1+\frac{B_M}{n},\\
+ B_M&=1-\frac1{\sqrt q}-\frac qM-\frac1{\sqrt q-1}.
+\end{align}
+In particular, $B_M=1-O(M^{-1/3})$.
+\end{theorem}
+
+\paragraph{Proof.}
+Use Theorem~\ref{thm:envelope} with $m=d+1$,
+$a=1-q/n$, and $t=q^{-1/2}$. These rational masses are realized by a
+multiset of size $dn$: the heavy atom occurs $d(n-q)$ times and each light
+atom occurs $q$ times.
+
+Write $j=n-k$ for the number of light selections and let $r=j\bmod d$.
+Equation~\eqref{eq:envelope} becomes
+\begin{equation}\label{eq:Ej}
+ nE_j=
+ \frac{nt(j-q)^2}{q(n-q)}+
+ \frac{(1-t)r(d-r)}{(d-1)q}.
+\end{equation}
+If $j\geq d$, the radial term is at least
+$(d-q)^2/q^{3/2}\geq M/4$. Also
+$\Gamma_{d,n}\leq D(1-\epsilon)<1$, by evaluating its defining continuous
+quadratic at $x=1$. Thus this radial term exceeds both lower coefficients.
+
+It remains to consider $j<d$, where $r=j$. Put $x=j/q$ and use the
+definitions in the theorem. Then
+\[
+ nE_j=A(x-1)^2+Dx(1-\epsilon x).
+\]
+Completing the square over all real $x$ gives the sharp continuous lower
+bound
+\begin{equation}\label{eq:gamma}
+ \Gamma_{d,n}=D(1-\epsilon)-
+ \frac{D^2(1-2\epsilon)^2}{4(A-D\epsilon)}.
+\end{equation}
+For $M\geq64$, we have $q\leq M/2$, $A\geq\sqrt q$,
+$D\epsilon\leq1$, $D\leq2$, and $|1-2\epsilon|\leq1$. The first term in
+\eqref{eq:gamma} is at least $1-q^{-1/2}-q/M$. The subtracted term is at
+most $(\sqrt q-1)^{-1}$. This proves \eqref{eq:finite}. \hfill$\square$
+
+Theorem~\ref{thm:joint} follows immediately from
+Theorems~\ref{thm:finite} and \ref{thm:upper}. The result can also be seen
+directly from \eqref{eq:Ej}. A minimizing $j$ must satisfy
+$j/q\to1$ because of the radial term. Since $q/d\to0$, eventually $j<d$,
+and the simplex term converges to one after multiplication by $n$.
+
+\begin{corollary}[No uniform leading improvement]\label{cor:impossibility}
+For every $c<1$, there is an integer $M_c$ such that
+\begin{equation}\label{eq:no-improvement}
+ F(d,n)>1+\frac cn
+ \qquad\text{whenever }\min\{d,n\}\geq M_c.
+\end{equation}
+Moreover, one may take $M_c=O((1-c)^{-3})$ as $c\uparrow1$.
+\end{corollary}
+
+Thus no data-selection theorem can replace the independent-sampling leading
+constant one by a universal $c<1$ over growing dimensions. For each fixed
+$d\geq64$, Theorem~\ref{thm:finite} also gives
+\[
+ \liminf_{n\to\infty}n(F(d,n)-1)\geq B_d,
+ \qquad B_d\longrightarrow1.
+\]
+The fixed-dimensional coefficient is exactly $1/2$ at $d=1$, but the lower
+coefficients approach one as fixed dimension itself grows.
+
+The construction separates the known mechanisms quantitatively. Along
+$d=n\to\infty$, their excesses and scaled coefficients are
+\begin{center}
+\small
+\begin{tabular}{lcc}
+\toprule
+Construction & $F-1$ lower bound & $n(F-1)$\\
+\midrule
+Rare point & $1/(2n-1)$ & $1/2+o(1)$\\
+Uniform simplex & $1/n^2$ & $1/n$\\
+Deformed simplex & $B_n/n$ & $1-o(1)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+Thus the improvement over the strongest classical mechanism approaches a
+factor of two. More generally, for every $\eta>0$, there is a threshold
+$M_\eta=O(\eta^{-3})$ such that $\min\{d,n\}\geq M_\eta$ makes the worst
+excess at least $(1-\eta)/n$. The exponent comes from balancing mass leakage
+$q/M$ with the two radial errors of order $q^{-1/2}$.
+
+\section{Budget Three Changes the Extremizers}\label{sec:three}
+
+The first dimensions beyond the pair theorem already require the deformed
+family.
+
+\begin{proposition}[Three-selection obstructions]\label{prop:three}
+The lower bounds displayed in the introduction hold. In both cases the best
+selection uses either one or two heavy copies.
+\end{proposition}
+
+\paragraph{Proof.}
+For $d=4$, substitute into \eqref{eq:envelope}
+\[
+ a=\frac{35-2\sqrt{13}}{69},\qquad
+ t=-\frac18+\frac{9\sqrt{13}}{104}.
+\]
+The costs for $k=1,2$ both equal $(11-\sqrt{13})/36$. The costs for
+$k=0,3$ both equal $1/\sqrt{13}$ and are larger.
+
+For $d=5$, use
+\[
+ a=\frac{56-5\sqrt{10}}{111},\qquad
+ t=-\frac15+\frac{3\sqrt{10}}{25}.
+\]
+The costs for $k=1,2$ both equal $(16-2\sqrt{10})/45$. The other two costs
+equal $1/\sqrt{10}$. \hfill$\square$
+
+The one-dimensional obstruction gives excess $1/5$ at $n=3$. The regular
+simplex gives at most $1/5$ in these two dimensions. Proposition
+\ref{prop:three} strictly exceeds both. This rules out the natural
+conjecture that the exact pair formula extends by taking the maximum of rare
+points and regular simplices.
+
+\section{Geometry, Teaching, and Quadrature}\label{sec:related}
+
+Approximate Carath\'eodory theory replaces a convex combination by a sparse
+or equal-weight combination. Maurey's empirical method gives the
+dimension-free $1/\sqrt n$ norm rate. Modern work supplies constructive,
+discrepancy-based, and sharp dimension-dependent versions
+\citep{adiprasito2020nodimensional,mirrokni2017tight,
+combettes2023revisiting,reis2022discrepancy,tinarrage2026sharp}.
+Simplex-grid rounding has also been studied for fixed coordinate norms
+\citep{bomze2014rounding}. Recent Banach-space work studies
+which ambient geometries permit dimension-free approximation and selection
+rates \citep{ivanov2026dimension,ivanovkadets2026optimality}.
+
+The normalization is decisive here. Approximate Carath\'eodory bounds divide
+by a containing radius or diameter. Our denominator is the variance under
+the barycentric weights representing the target mean. It can be arbitrarily
+smaller than the squared radius when a distant atom has low mass.
+\citet{tinarrage2026sharp} proves the sharp radius-normalized constant for
+every dimension and fold budget. Its regular-simplex extremizer overlaps the
+high-dimensional branch of Theorem~\ref{thm:pair}, but neither controls the
+rare-point branch or Theorems~\ref{thm:envelope}--\ref{thm:finite}.
+Variance extremals under diameter constraints likewise solve a different
+optimization problem \citep{lim2022variance}.
+
+Equal-weight mean matching also appears in kernel herding and data pruning
+\citep{chen2010supersamples,bach2012equivalence}.
+Recent geometric-median matching selects a subset without replacement to
+approach a robust target in an embedding space
+\citep{acharya2025geometric}. Positive-weight kernel quadrature instead
+optimizes arbitrary simplex weights on an i.i.d. pool
+\citep{hayakawa2026convex}. These objectives and normalizations do not give
+the deterministic minimax factor in \eqref{eq:Fdef}.
+
+Super-teaching studies a teacher who knows a population parameter and trims
+an i.i.d. sample. For Gaussian mean estimation, optimal subsets can converge
+far faster than ordinary sampling \citep{ma2018teacher}. Recent work extends
+this phenomenon to growing subset sizes and broad continuous distributions
+\citep{barakpelleg2026power}. In contrast, our target is the empirical mean
+of an arbitrary fixed dataset, the teacher may repeat points, and performance
+is measured against the full empirical variance. The adversary in
+\eqref{eq:Fdef} removes the distributional regularity that enables
+super-teaching rates.
+
+\section{Discussion}
+
+Theorems~\ref{thm:upper} and \ref{thm:finite} nearly meet throughout the
+large-dimension, large-budget quadrant:
+\[
+ 1+\frac{1-O(M^{-1/3})}{n}
+ \leq F(d,n)
+ \leq1+\frac1n-O\left(\frac1{dn^2}\right).
+\]
+The leading constant therefore has a discontinuous asymptotic character.
+It is $1/2$ in fixed dimension one, but converges to one whenever dimension
+itself diverges, no matter how slowly.
+
+The exact finite table remains open beyond budget two. Proposition
+\ref{prop:three} shows why a two-extremizer formula is insufficient. The
+general envelope reduces future lower-bound searches to a scalar mass and a
+variance split, while the frequency-grid minimax formulation in the
+supplement gives an exact semidefinite route for fixed mass profiles.
+Closing the finite gap will require upper certificates that couple more than
+two selected points, not only sharper analysis of regular simplices.
+
+\balance
+\bibliography{references}
+
+\appendix
+\newpage
+\section{Pointers to the Supplement}
+The supplement gives standalone proofs of the atomic pair theorem, the
+deformed-simplex envelope, the finite-rate bound, the exact three-selection
+calculations, and the fixed-mass semidefinite minimax formulation.
+
+\end{document}

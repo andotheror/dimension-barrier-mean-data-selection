@@ -37,7 +37,7 @@ variance-normalized data selection.
 
 ## Keywords
 
-dimension, barrier, mean, data, selection, informed, teacher, selects, examples
+data selection, mean estimation, squared loss, dimension barrier, machine teaching, sharp constants
 
 ## Files
 
